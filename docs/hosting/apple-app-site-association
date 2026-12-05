@@ -1,0 +1,6 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [{ "appID": "REPLACE_TEAMID.com.order2geda.app", "paths": ["/app/*", "/invite/*", "/reset-password/*", "/verify-email/*", "/moderator/invite/*"] }]
+  }
+}

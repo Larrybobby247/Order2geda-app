@@ -4,7 +4,7 @@ const env = process.env.APP_ENV || 'development';
 const suffix = env === 'production' ? '' : env === 'staging' ? '.staging' : '.dev';
 const webUrl = process.env.EXPO_PUBLIC_WEB_URL || 'https://order2geda.com';
 const host = webUrl.replace(/^https?:\/\//, '').replace(/\/.*$/, '');
-const projectId = process.env.EXPO_PUBLIC_EAS_PROJECT_ID || '';
+const projectId = process.env.EXPO_PUBLIC_EAS_PROJECT_ID || 'ccfcb807-a1ab-425b-a346-05bc236b5838';
 
 const config: ExpoConfig = {
   name: env === 'production' ? 'Order2Geda' : `Order2Geda (${env})`,

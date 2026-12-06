@@ -6,7 +6,7 @@ export const IS_PROD = APP_ENV === 'production';
 export const PROJECT_ID: string | undefined = extra.eas?.projectId || undefined;
 
 const clean = (v?: string) => (v || '').trim().replace(/\/+$/, '');
-export const API_URL = clean(process.env.EXPO_PUBLIC_API_URL) || 'https://order2geda-backend.onrender.com' ;
+export const API_URL = clean(process.env.EXPO_PUBLIC_API_URL) || 'https://order2geda-backend.onrender.com/api' ;
 export const SOCKET_URL = clean(process.env.EXPO_PUBLIC_SOCKET_URL) || API_URL.replace(/\/api$/, '');
 export const WEB_URL = clean(process.env.EXPO_PUBLIC_WEB_URL) || 'https://order2geda.vercel.app';
 

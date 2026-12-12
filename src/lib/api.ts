@@ -1,4 +1,4 @@
-import { API_URL, CONFIG_ERROR } from '@/config/env';
+import { API_URL, APP_ENV, CONFIG_ERROR } from '@/config/env';
 import { tokenStore } from './storage';
 
 type Opts = { method?: string; body?: any; signal?: AbortSignal; timeoutMs?: number; auth?: boolean };
@@ -24,13 +24,16 @@ export async function api<T = any>(path: string, { method = 'GET', body, signal,
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch (e: any) {
-    throw new ApiError(e?.name === 'AbortError' ? 'The request timed out. Check your connection and try again.' : 'You appear to be offline. Check your connection and try again.', 0, { network: true });
+    const timedOut = e?.name === 'AbortError';
+    // In development, say exactly what failed; a wrong/unreachable API URL is far more common than being offline.
+    const dev = APP_ENV === 'development' ? ` (tried ${API_URL}${path}: ${e?.message || 'network error'})` : '';
+    throw new ApiError((timedOut ? 'The server took too long to respond.' : "Can't reach the server. Check your connection and try again.") + dev, 0, { network: true });
   } finally { clearTimeout(timer); }
   const data: any = await res.json().catch(() => ({}));
   if (!res.ok) {
     if (res.status === 401 && auth && token && !path.startsWith('/auth/login')) listeners.forEach((f) => f()); // expired / revoked session
     const detail = Array.isArray(data.details) && data.details[0]?.message ? `: ${data.details[0].path?.join('.') || ''} ${data.details[0].message}` : '';
-    throw new ApiError((data.error || 'Something went wrong') + (data.error === 'Validation failed' ? detail : ''), res.status, { code: data.code, data });
+    throw new ApiError((data.error || 'Something went wrong') + (data.error === 'Validation failed' ? detail : '') + (data.error === 'Duplicate' && data.detail ? ` (${data.detail})` : ''), res.status, { code: data.code, data });
   }
   return data as T;
 }

@@ -49,7 +49,7 @@ export default function Slides() {
     <LinearGradient colors={[colors.deep, colors.dark, '#065F46']} style={{ flex: 1 }}>
       <SafeAreaView style={{ flex: 1 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 24, paddingTop: 8 }}>
-          <Text style={{ fontFamily: fonts.black, fontSize: 18, color: '#fff' }}>Order<Text style={{ color: colors.gold }}>2</Text>Geda</Text>
+          <Text style={{ fontFamily: fonts.black, fontSize: 18, lineHeight: 23, color: '#fff' }}>Order<Text style={{ color: colors.gold }}>2</Text>Geda</Text>
           {!last && <Pressable onPress={() => done('/(auth)/register')} hitSlop={12} accessibilityRole="button" accessibilityLabel="Skip introduction"><Text style={{ fontFamily: fonts.semi, color: colors.brand200, fontSize: 15 }}>Skip</Text></Pressable>}
         </View>
         <Animated.FlatList ref={ref as any} data={SLIDES} keyExtractor={(s) => s.title} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onScroll={onScroll} scrollEventThrottle={16}

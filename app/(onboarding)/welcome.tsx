@@ -30,13 +30,13 @@ export default function Welcome() {
       <SafeAreaView style={{ flex: 1, padding: 24, justifyContent: 'space-between' }}>
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
           <Animated.View entering={FadeInDown.duration(600)}><Logo size={96} /></Animated.View>
-          <Animated.Text entering={FadeInDown.delay(150).duration(600)} style={{ marginTop: 28, fontFamily: fonts.black, fontSize: 34, color: '#fff', letterSpacing: -1 }}>Order<Text style={{ color: colors.gold }}>2</Text>Geda</Animated.Text>
+          <Animated.Text entering={FadeInDown.delay(150).duration(600)} style={{ marginTop: 28, fontFamily: fonts.black, fontSize: 34, lineHeight: 44, color: '#fff', letterSpacing: -1 }}>Order<Text style={{ color: colors.gold }}>2</Text>Geda</Animated.Text>
           <Animated.Text entering={FadeInDown.delay(300).duration(600)} style={{ marginTop: 14, fontFamily: fonts.bold, fontSize: 24, color: '#fff', textAlign: 'center', lineHeight: 30 }}>Shop together.{'\n'}<Text style={{ color: colors.brand400 }}>Spend smarter.</Text></Animated.Text>
           <Animated.Text entering={FadeInDown.delay(450).duration(600)} style={{ marginTop: 14, fontFamily: fonts.regular, fontSize: 15, color: 'rgba(209,250,229,.85)', textAlign: 'center', lineHeight: 22, maxWidth: 300 }}>Group buying for Nigerians: pool orders from Temu, Shein, AliExpress and more, or split subscriptions with friends.</Animated.Text>
         </View>
         <Animated.View entering={FadeInUp.delay(600).duration(500)} style={{ gap: 12 }}>
           <Button title="Get started" icon="arrow-forward" v="gold" onPress={() => router.push('/(onboarding)/slides')} />
-          <Button title="I already have an account" v="ghost" style={{ backgroundColor: 'rgba(255,255,255,.12)' }} onPress={async () => { await finishOnboarding(); router.replace('/(auth)/login'); }} />
+          <Button title="I already have an account" v="light" onPress={async () => { await finishOnboarding(); router.replace('/(auth)/login'); }} />
         </Animated.View>
       </SafeAreaView>
     </LinearGradient>

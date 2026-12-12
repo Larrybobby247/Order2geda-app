@@ -30,7 +30,7 @@ export default function NotificationsPrompt() {
       <SafeAreaView style={{ flex: 1, padding: 24, justifyContent: 'space-between' }}>
         <View style={{ flex: 1, justifyContent: 'center' }}>
           <Animated.View entering={FadeInDown} style={{ alignSelf: 'center', width: 104, height: 104, borderRadius: 34, backgroundColor: 'rgba(255,255,255,.1)', alignItems: 'center', justifyContent: 'center' }}><Icon name="notifications" size={52} color={colors.gold} /></Animated.View>
-          <Animated.Text entering={FadeInDown.delay(100)} style={{ marginTop: 26, textAlign: 'center', fontFamily: fonts.black, fontSize: 27, color: '#fff' }}>Stay in the loop</Animated.Text>
+          <Animated.Text entering={FadeInDown.delay(100)} style={{ marginTop: 26, textAlign: 'center', fontFamily: fonts.black, fontSize: 27, lineHeight: 35, color: '#fff' }}>Stay in the loop</Animated.Text>
           <Animated.Text entering={FadeInDown.delay(180)} style={{ marginTop: 10, textAlign: 'center', fontFamily: fonts.regular, fontSize: 15, color: 'rgba(209,250,229,.85)', lineHeight: 22 }}>Turn on notifications so Order2Geda can reach you when it matters. You can change this any time in Profile.</Animated.Text>
           <View style={{ marginTop: 28, gap: 14 }}>
             {BENEFITS.map(([ic, t, d], k) => (
@@ -43,7 +43,7 @@ export default function NotificationsPrompt() {
         </View>
         <View style={{ gap: 10 }}>
           <Button title="Turn on notifications" icon="notifications" v="gold" busy={busy} onPress={enable} />
-          <Button title="Maybe later" v="ghost" onPress={go} style={{ backgroundColor: 'rgba(255,255,255,.1)' }} />
+          <Button title="Maybe later" v="light" onPress={go} />
         </View>
       </SafeAreaView>
     </LinearGradient>

@@ -28,7 +28,7 @@ export default function Home() {
     <Screen refreshing={refreshing} onRefresh={onRefresh} pad={false}>
       <View style={{ padding: 16, paddingBottom: 32 }}>
         <Spread style={{ marginBottom: 14 }}>
-          <T v="small" style={{ fontFamily: fonts.bold, color: colors.dark, fontSize: 18 }}>Order<Text style={{ color: colors.amber }}>2</Text>Geda</T>
+          <T v="small" style={{ fontFamily: fonts.bold, color: colors.dark, fontSize: 18, lineHeight: 23 }}>Order<Text style={{ color: colors.amber }}>2</Text>Geda</T>
           <IconBtn name="notifications-outline" label="Notifications" badge={bell.data?.unread} onPress={() => router.push('/notifications')} />
         </Spread>
         <Animated.View entering={FadeInDown.duration(450)}>

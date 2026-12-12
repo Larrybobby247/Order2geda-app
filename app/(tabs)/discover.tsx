@@ -23,14 +23,14 @@ export default function Discover() {
   const [f, setF] = useState({ state: '', area: '', category: '', platform: '', type: '' }); const [showLoc, setShowLoc] = useState(false); const [msg, setMsg] = useState('');
   useEffect(() => { if (params.category) setF((x) => ({ ...x, category: String(params.category), type: '' })); }, [params.category]);
   useEffect(() => { const t = setTimeout(() => setDq(q.trim()), 350); return () => clearTimeout(t); }, [q]);
-  const mine = me?.location?.state ? me.location : null; const strict = !!f.state;
-  const qs = useMemo(() => new URLSearchParams({ q: dq, sort: strict && sort === 'nearby' ? 'new' : sort, ...Object.fromEntries(Object.entries(f).filter(([, v]) => v)), ...(!strict && mine ? { nearState: mine.state!, nearArea: mine.area || '' } : {}) }).toString(), [dq, sort, f, strict, mine]);
+  const mine = me?.location?.state ? me.location : null; const picked = f.state ? { state: f.state, area: f.area } : null; const prio = picked || mine; // location is a ranking hint only: every public room (incl. subscription rooms) stays in the list
+  const qs = useMemo(() => new URLSearchParams({ q: dq, sort, ...Object.fromEntries(Object.entries({ category: f.category, platform: f.platform, type: f.type }).filter(([, v]) => v)), ...(prio ? { nearState: prio.state!, nearArea: prio.area || '' } : {}) }).toString(), [dq, sort, f.category, f.platform, f.type, prio?.state, prio?.area]);
   const list = useInfiniteQuery({ queryKey: ['rooms', qs], initialPageParam: 1, meta: { persist: true }, placeholderData: (p: any) => p,
     queryFn: ({ pageParam }) => api(`/rooms?${qs}&page=${pageParam}&limit=${LIMIT}`), getNextPageParam: (last: any[], all) => (last.length >= LIMIT ? all.length + 1 : undefined) });
   const rooms = (list.data?.pages || []).flat() as any[];
   const loc = useLocate((r) => { setF((x) => ({ ...x, state: r.state, area: r.area || '' })); setShowLoc(true); });
   const saveAsMine = async () => { try { await api('/me/profile', { method: 'PATCH', body: { location: { state: f.state, area: f.area } } }); await refresh(); H.success(); setMsg(`Saved. We'll show rooms near ${locLabel(f)} first.`); } catch (e) { setMsg(errMsg(e)); } };
-  const filtered = !!(f.category || f.platform || dq || f.state || f.type);
+  const filtered = !!(f.category || f.platform || dq || f.type);
   const set = (o: Partial<typeof f>) => setF((x) => ({ ...x, ...o }));
   const header = (
     <View>
@@ -38,18 +38,18 @@ export default function Discover() {
         <Spread>
           <View style={{ flex: 1, flexDirection: 'row', gap: 10, alignItems: 'center' }}>
             <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: colors.brand100, alignItems: 'center', justifyContent: 'center' }}><Icon name="location" size={18} color={colors.brand700} /></View>
-            <View style={{ flex: 1 }}>{strict ? <><T v="label">Only {locLabel(f)}</T><T v="tiny">Showing rooms from this location only</T></> : mine ? <><T v="label">Near {locLabel(mine)}</T><T v="tiny">Rooms closest to you are shown first</T></> : <><T v="label">Set your location</T><T v="tiny">See rooms near you first</T></>}</View>
+            <View style={{ flex: 1 }}>{prio ? <><T v="label">Near {locLabel(prio)}</T><T v="tiny">Rooms closest here come first. Other rooms still show</T></> : <><T v="label">Set your location</T><T v="tiny">See rooms near you first</T></>}</View>
           </View>
-          {strict ? <Press onPress={() => set({ state: '', area: '' })} style={{ padding: 8 }} accessibilityLabel="Clear location filter"><Icon name="close" size={18} color={colors.faint} /></Press> : null}
+          {picked ? <Press onPress={() => set({ state: '', area: '' })} style={{ padding: 8 }} accessibilityLabel="Clear location filter"><Icon name="close" size={18} color={colors.faint} /></Press> : null}
           <Button small full={false} v="soft" title={showLoc ? 'Close' : 'Change'} onPress={() => setShowLoc(!showLoc)} />
         </Spread>
         {showLoc && <View style={{ marginTop: 6 }}>
-          <Picker label="State" value={f.state} options={STATES} allowClear clearLabel="All states" onChange={(v) => set({ state: v, area: '' })} />
-          <Input label="Area (optional)" value={f.area} onChangeText={(v) => set({ area: v })} editable={!!f.state} placeholder={f.state ? `e.g. ${areasFor(f.state)[0] || 'your area'}` : 'Pick a state first'} />
+          <Picker label="Prioritise rooms near (state)" value={f.state} options={STATES} allowClear clearLabel="My saved location" onChange={(v) => set({ state: v, area: '' })} />
+          <Input label="Area (optional, ranks nearby rooms first)" value={f.area} onChangeText={(v) => set({ area: v })} editable={!!f.state} placeholder={f.state ? `e.g. ${areasFor(f.state)[0] || 'your area'}` : 'Pick a state first'} />
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingTop: 8 }}>{areasFor(f.state).map((a) => <Pill key={a} label={a} on={f.area === a} onPress={() => set({ area: a })} />)}</ScrollView>
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
             <View style={{ flex: 1 }}><Button small icon="locate" title="Near me now" busy={loc.busy} onPress={loc.locate} /></View>
-            {strict ? <View style={{ flex: 1 }}><Button small v="outline" title="Save as mine" onPress={saveAsMine} /></View> : null}
+            {picked ? <View style={{ flex: 1 }}><Button small v="outline" title="Save as mine" onPress={saveAsMine} /></View> : null}
           </View>
           {loc.err ? <T v="small" style={{ color: colors.danger, marginTop: 6 }}>{loc.err}</T> : null}{msg ? <T v="small" style={{ marginTop: 6 }}>{msg}</T> : null}
         </View>}

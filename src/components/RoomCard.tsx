@@ -23,7 +23,7 @@ export function RoomCard({ room, unread }: { room: any; unread?: number }) {
           <View style={{ backgroundColor: 'rgba(255,255,255,.92)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 99 }}><Text style={{ fontFamily: fonts.bold, fontSize: 11, color: colors.dark }}>{room.shoppingPlatform || 'Subscription'}</Text></View>
           <StatusChip s={room.status} />
         </View>
-        <View style={{ position: 'absolute', right: 12, bottom: 10 }}>{brand?.logo ? <BrandIcon logo={brand.logo} name={room.shoppingPlatform} size={52} /> : <Text style={{ fontSize: 44 }}>{sub ? room.subscription?.icon || '💳' : EMOJI[room.category] || '🛍️'}</Text>}</View>
+        <View style={{ position: 'absolute', right: 12, bottom: 10 }}>{brand?.logo ? <BrandIcon logo={brand.logo} name={room.shoppingPlatform} size={52} /> : <Text style={{ fontSize: 44, lineHeight: 57 }}>{sub ? room.subscription?.icon || '💳' : EMOJI[room.category] || '🛍️'}</Text>}</View>
         {unread ? <View style={{ position: 'absolute', top: 10, right: 12, backgroundColor: colors.gold, borderRadius: 99, paddingHorizontal: 8, paddingVertical: 2 }}><Text style={{ fontFamily: fonts.bold, fontSize: 11, color: colors.deep }}>{unread} new</Text></View> : null}
       </LinearGradient>
       <View style={{ padding: 14 }}>

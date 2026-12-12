@@ -12,7 +12,14 @@ import { words } from '@/lib/format';
 export type IconName = keyof typeof Ionicons.glyphMap;
 export const Icon = ({ name, size = 20, color = colors.ink }: { name: IconName; size?: number; color?: string }) => <Ionicons name={name} size={size} color={color} />;
 
-export const T = ({ v = 'body', style, children, ...p }: { v?: keyof typeof type; style?: StyleProp<TextStyle>; children?: React.ReactNode } & React.ComponentProps<typeof Text>) => <Text {...p} style={[type[v], style]}>{children}</Text>;
+/** Text with a line-height that always fits the final font size (a body line-height under a 36px amount was clipping prices). Amounts shrink to fit one line instead of being cut off. */
+export const T = ({ v = 'body', style, children, ...p }: { v?: keyof typeof type; style?: StyleProp<TextStyle>; children?: React.ReactNode } & React.ComponentProps<typeof Text>) => {
+  const flat = (StyleSheet.flatten([type[v], style]) || {}) as TextStyle;
+  const fs = flat.fontSize ?? 15; const lh = Math.max(flat.lineHeight ?? 0, Math.ceil(fs * 1.3));
+  const txt = React.Children.toArray(children).filter((c) => typeof c === 'string' || typeof c === 'number').join('');
+  const money = txt.includes('₦') && txt.length <= 26 && p.numberOfLines === undefined;
+  return <Text {...(money ? { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.6 } : {})} {...p} style={[flat, { lineHeight: lh }]}>{children}</Text>;
+};
 
 /** Any pressable surface gets a subtle spring press + optional haptic. */
 export function Press({ onPress, style, children, haptic = true, disabled, ...p }: { onPress?: () => void; style?: StyleProp<ViewStyle>; children: React.ReactNode; haptic?: boolean; disabled?: boolean } & Omit<React.ComponentProps<typeof Pressable>, 'style' | 'onPress' | 'children'>) {
@@ -25,18 +32,18 @@ export function Press({ onPress, style, children, haptic = true, disabled, ...p 
   );
 }
 
-type BtnV = 'primary' | 'dark' | 'outline' | 'ghost' | 'gold' | 'danger' | 'soft';
+type BtnV = 'primary' | 'dark' | 'outline' | 'ghost' | 'gold' | 'danger' | 'soft' | 'light';
 export function Button({ title, onPress, v = 'primary', busy, disabled, icon, style, small, full = true }: { title: string; onPress?: () => void; v?: BtnV; busy?: boolean; disabled?: boolean; icon?: IconName; style?: StyleProp<ViewStyle>; small?: boolean; full?: boolean }) {
   const dis = disabled || busy;
-  const fg = v === 'primary' || v === 'dark' || v === 'danger' ? '#fff' : v === 'gold' ? colors.deep : v === 'soft' ? colors.brand700 : v === 'outline' ? colors.brand700 : colors.brand700;
+  const fg = v === 'primary' || v === 'dark' || v === 'danger' || v === 'light' ? '#fff' : v === 'gold' ? colors.deep : v === 'soft' ? colors.brand700 : v === 'outline' ? colors.brand700 : colors.brand700;
   const inner = (
     <View style={[s.btn, small && s.btnSm, full ? null : { alignSelf: 'flex-start' }]}>
-      {busy ? <ActivityIndicator color={fg} /> : <>{icon && <Icon name={icon} size={small ? 15 : 18} color={fg} />}<Text style={[s.btnT, small && { fontSize: 13 }, { color: fg }]}>{title}</Text></>}
+      {busy ? <ActivityIndicator color={fg} /> : <>{icon && <Icon name={icon} size={small ? 15 : 18} color={fg} />}<Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={[s.btnT, small && { fontSize: 13, lineHeight: 18 }, { color: fg, flexShrink: 1 }]}>{title}</Text></>}
     </View>
   );
   const wrap: ViewStyle[] = [{ borderRadius: radius.md, overflow: 'hidden' }];
   return (
-    <Press onPress={onPress} disabled={dis} style={[...wrap, v === 'outline' && s.outline, v === 'soft' && { backgroundColor: colors.brand100 }, v === 'danger' && { backgroundColor: colors.danger }, v === 'gold' && { backgroundColor: colors.gold }, v === 'dark' && { backgroundColor: colors.dark }, style]} accessibilityRole="button" accessibilityLabel={title} accessibilityState={{ disabled: !!dis, busy: !!busy }}>
+    <Press onPress={onPress} disabled={dis} style={[...wrap, v === 'outline' && s.outline, v === 'soft' && { backgroundColor: colors.brand100 }, v === 'danger' && { backgroundColor: colors.danger }, v === 'gold' && { backgroundColor: colors.gold }, v === 'light' && { backgroundColor: 'rgba(255,255,255,.16)', borderWidth: 1, borderColor: 'rgba(255,255,255,.4)' }, v === 'dark' && { backgroundColor: colors.dark }, style]} accessibilityRole="button" accessibilityLabel={title} accessibilityState={{ disabled: !!dis, busy: !!busy }}>
       {v === 'primary' ? <LinearGradient colors={[colors.brand, colors.brand600]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}>{inner}</LinearGradient> : inner}
     </Press>
   );
@@ -183,7 +190,7 @@ export const Check = ({ on, onPress, label }: { on: boolean; onPress: () => void
 
 const s = StyleSheet.create({
   btn: { minHeight: 52, paddingHorizontal: 18, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
-  btnSm: { minHeight: 40, paddingHorizontal: 14 }, btnT: { fontFamily: fonts.bold, fontSize: 16 },
+  btnSm: { minHeight: 40, paddingHorizontal: 14 }, btnT: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 22 },
   outline: { borderWidth: 2, borderColor: colors.brand, backgroundColor: '#fff' },
   inputWrap: { marginTop: 6, flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1.5, borderColor: colors.line, borderRadius: radius.md, backgroundColor: '#fff', paddingHorizontal: 14, minHeight: 50 },
   inputFocus: { borderColor: colors.brand, backgroundColor: '#F7FFFB' },

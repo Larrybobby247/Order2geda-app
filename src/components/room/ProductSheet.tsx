@@ -13,7 +13,8 @@ const blank: Draft = { name: '', price: '', quantity: 1, link: '', image: null }
 function validate(d: Draft) {
   if (!d.name.trim()) return 'Enter the product name'; if (!(Number(d.price) > 0)) return 'Enter a valid price'; if (!(Number(d.quantity) >= 1)) return 'Quantity must be at least 1';
   const l = normLink(d.link); if (l) { try { new URL(l); } catch { return 'That product link looks invalid'; } }
-  if (d.image && !d.image.url) return 'Please wait for the photo to finish uploading'; return null;
+  if (!d.image) return 'A product photo is required. Take or choose one.';
+  if (!d.image.url) return 'Please wait for the photo to finish uploading'; return null;
 }
 const toItem = (d: Draft) => ({ name: d.name.trim(), price: Math.round(Number(d.price) * 100), quantity: Number(d.quantity), ...(normLink(d.link) && { productUrl: normLink(d.link) }), ...(d.image?.url && { image: d.image.url }) });
 const dirty = (d: Draft) => !!(d.name || d.price || d.link || d.image);
@@ -31,7 +32,7 @@ function Photo({ image, onChange }: { image: Draft['image']; onChange: (i: Draft
         {!image.url && <View style={{ ...({ position: 'absolute', inset: 0 } as any), top: 0, bottom: 0, left: 0, right: 0, backgroundColor: 'rgba(0,0,0,.45)', alignItems: 'center', justifyContent: 'center' }}><T style={{ color: '#fff', fontFamily: fonts.semi }}>Uploading…</T></View>}
         <Pressable onPress={() => onChange(null)} accessibilityLabel="Remove photo" style={{ position: 'absolute', top: 8, right: 8, width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(0,0,0,.6)', alignItems: 'center', justifyContent: 'center' }}><Icon name="close" size={18} color="#fff" /></Pressable>
       </View> : <Pressable onPress={pick} accessibilityRole="button" accessibilityLabel="Add a product photo" style={{ height: 110, borderRadius: 18, borderWidth: 2, borderStyle: 'dashed', borderColor: colors.brand200, backgroundColor: colors.brand50, alignItems: 'center', justifyContent: 'center', gap: 4 }}>
-        <Icon name="camera" size={26} color={colors.brand700} /><T v="label" style={{ color: colors.dark }}>Take or choose a photo</T><T v="tiny">Camera or gallery</T>
+        <Icon name="camera" size={26} color={colors.brand700} /><T v="label" style={{ color: colors.dark }}>Take or choose a photo</T><T v="tiny">Required · camera or gallery</T>
       </Pressable>}
       {err ? <T v="small" style={{ color: colors.danger, marginTop: 4 }}>{err}</T> : null}
     </View>
@@ -52,7 +53,7 @@ const ItemForm = ({ d, setD }: { d: Draft; setD: (d: Draft) => void }) => (
       <View style={{ flex: 1, marginTop: 14 }}><T v="label">Quantity</T><View style={{ marginTop: 6 }}><Stepper value={d.quantity} onChange={(q) => setD({ ...d, quantity: q })} /></View></View>
     </Row>
     <Input label="Product link (optional)" icon="link" value={d.link} onChangeText={(v) => setD({ ...d, link: v })} placeholder="Paste the Temu / Shein / AliExpress link" autoCapitalize="none" keyboardType="url" autoCorrect={false} />
-    <View style={{ marginTop: 14 }}><T v="label" style={{ marginBottom: 6 }}>Product photo (optional)</T><Photo image={d.image} onChange={(image) => setD({ ...d, image })} /></View>
+    <View style={{ marginTop: 14 }}><T v="label" style={{ marginBottom: 6 }}>Product photo (required)</T><Photo image={d.image} onChange={(image) => setD({ ...d, image })} /></View>
   </View>
 );
 

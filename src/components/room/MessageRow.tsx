@@ -1,6 +1,8 @@
-import React, { memo, useRef } from 'react';
+import React, { memo } from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
-import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Animated, { Extrapolation, interpolate, runOnJS, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import * as H from '@/lib/haptics';
 import { Icon, Avatar } from '@/components/ui';
 import { colors, fonts } from '@/theme';
 import { timeOf } from '@/lib/format';
@@ -11,8 +13,17 @@ const colorFor = (id = '') => PALETTE[[...String(id)].reduce((a, c) => a + c.cha
 
 type P = { m: any; own: boolean; showName: boolean; highlight: boolean; onReply: (m: any) => void; onMenu: (m: any) => void; onJump: (id: string) => void; onImage: (uri: string) => void };
 
+const TRIGGER = 36; // px of swipe needed to start a reply (short on purpose)
+const MAX = 60;
 function Row({ m, own, showName, highlight, onReply, onMenu, onJump, onImage }: P) {
-  const ref = useRef<any>(null);
+  const tx = useSharedValue(0); const fired = useSharedValue(false);
+  const pan = Gesture.Pan().activeOffsetX(8).failOffsetY([-14, 14]).onUpdate((e) => {
+    tx.value = Math.max(0, Math.min(MAX, e.translationX));
+    if (tx.value >= TRIGGER && !fired.value) { fired.value = true; runOnJS(H.tap)(); }
+  }).onEnd(() => { if (fired.value) runOnJS(onReply)(m); fired.value = false; tx.value = withSpring(0, { damping: 18, stiffness: 260 }); }).onFinalize(() => { fired.value = false; tx.value = withSpring(0, { damping: 18, stiffness: 260 }); });
+  const slide = useAnimatedStyle(() => ({ transform: [{ translateX: tx.value }] }));
+  // The reply icon only exists while swiping: invisible (and not even rendered visibly) at rest.
+  const icon = useAnimatedStyle(() => ({ opacity: interpolate(tx.value, [8, TRIGGER], [0, 1], Extrapolation.CLAMP), transform: [{ scale: interpolate(tx.value, [8, TRIGGER], [0.5, 1], Extrapolation.CLAMP) }] }));
   if (m.messageType === 'SYSTEM') return <View style={{ alignItems: 'center', paddingVertical: 6 }}><Text style={{ fontFamily: fonts.medium, fontSize: 11, color: 'rgba(209,250,229,.75)', backgroundColor: 'rgba(255,255,255,.1)', borderRadius: 99, paddingHorizontal: 12, paddingVertical: 4, overflow: 'hidden', textAlign: 'center' }}>{m.content}</Text></View>;
   const ann = m.messageType === 'ANNOUNCEMENT';
   const bubble = (
@@ -27,13 +38,15 @@ function Row({ m, own, showName, highlight, onReply, onMenu, onJump, onImage }: 
     </Pressable>
   );
   return (
-    <ReanimatedSwipeable ref={ref} friction={2} leftThreshold={46} overshootLeft={false} renderLeftActions={() => <View style={{ width: 56, alignItems: 'center', justifyContent: 'center' }}><View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(255,255,255,.15)', alignItems: 'center', justifyContent: 'center' }}><Icon name="arrow-undo" size={16} color="#fff" /></View></View>}
-      onSwipeableOpen={() => { ref.current?.close(); onReply(m); }}>
-      <View style={{ flexDirection: 'row', justifyContent: own ? 'flex-end' : 'flex-start', gap: 8, marginTop: showName ? 12 : 2, paddingHorizontal: 12 }}>
-        {!own && <View style={{ width: 32, alignSelf: 'flex-end' }}>{showName ? <Avatar u={m.sender} size={32} /> : null}</View>}
-        <View style={{ maxWidth: '78%', alignItems: own ? 'flex-end' : 'flex-start' }}>{bubble}</View>
+    <GestureDetector gesture={pan}>
+      <View collapsable={false}>
+        <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 12, top: 0, bottom: 0, justifyContent: 'center', opacity: 0 }, icon]}><View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: 'rgba(255,255,255,.18)', alignItems: 'center', justifyContent: 'center' }}><Icon name="arrow-undo" size={15} color="#fff" /></View></Animated.View>
+        <Animated.View style={[{ flexDirection: 'row', justifyContent: own ? 'flex-end' : 'flex-start', gap: 8, marginTop: showName ? 12 : 2, paddingHorizontal: 12 }, slide]}>
+          {!own && <View style={{ width: 32, alignSelf: 'flex-end' }}>{showName ? <Avatar u={m.sender} size={32} /> : null}</View>}
+          <View style={{ maxWidth: '78%', alignItems: own ? 'flex-end' : 'flex-start' }}>{bubble}</View>
+        </Animated.View>
       </View>
-    </ReanimatedSwipeable>
+    </GestureDetector>
   );
 }
 export const MessageRow = memo(Row, (a, b) => a.m === b.m && a.own === b.own && a.showName === b.showName && a.highlight === b.highlight);

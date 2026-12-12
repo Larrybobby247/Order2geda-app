@@ -76,7 +76,7 @@ export function SubscriptionHeaderAction({ s, onPay }: { s: any; onPay: () => vo
   const brand = useBrand(s.service.product); const done = s.me?.status === 'FULLY_PAID'; const open = s.status === 'OPEN' && s.purchaseStatus === 'AWAITING_FUNDING';
   return (
     <Press onPress={onPay} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: 'rgba(251,191,36,.18)', borderWidth: 1, borderColor: 'rgba(251,191,36,.4)', borderRadius: 16, padding: 10 }}>
-      {brand?.logo ? <BrandIcon logo={brand.logo} name={s.service.product} size={40} /> : <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 18 }}>{s.service.icon || '💳'}</Text></View>}
+      {brand?.logo ? <BrandIcon logo={brand.logo} name={s.service.product} size={40} /> : <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 18, lineHeight: 23 }}>{s.service.icon || '💳'}</Text></View>}
       <View style={{ flex: 1 }}><T v="label" style={{ color: '#fff' }} numberOfLines={1}>{s.service.product} · {s.service.plan}</T><T v="tiny" style={{ color: 'rgba(209,250,229,.85)' }}>{done ? 'Your share is paid' : open ? `Your share ${naira(s.me?.remainingKobo ?? s.perMemberKobo)} · ${PAY[s.me?.status || 'AWAITING_PAYMENT'][0]}` : PURCHASE[s.purchaseStatus]}</T></View>
       <View style={{ backgroundColor: colors.gold, borderRadius: 99, paddingHorizontal: 12, paddingVertical: 7 }}><Text style={{ fontFamily: fonts.black, fontSize: 12, color: colors.deep }}>{open && !done ? 'Make Payment' : 'Details'}</Text></View>
     </Press>

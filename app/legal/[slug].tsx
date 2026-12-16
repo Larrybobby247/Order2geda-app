@@ -1,3 +1,4 @@
+import { colors } from '@/theme';
 import React from 'react';
 import { View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
@@ -11,7 +12,7 @@ export default function Legal() {
   return (
     <Screen pad={false}><Header back title={p.title} sub={p.sub} /><View style={{ padding: 16, gap: 12 }}>
       {p.draft ? <Notice text={String(p.draft)} icon="information-circle" /> : null}
-      {p.sections.map(([h, b]: [string, string]) => <Card key={h}><T v="h3" style={{ marginBottom: 6 }}>{h}</T><T style={{ color: '#475569' }}>{b}</T></Card>)}
+      {p.sections.map(([h, b]: [string, string]) => <Card key={h}><T v="h3" style={{ marginBottom: 6 }}>{h}</T><T style={{ color: colors.slate }}>{b}</T></Card>)}
     </View></Screen>
   );
 }

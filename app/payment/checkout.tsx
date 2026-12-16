@@ -18,8 +18,8 @@ export default function Checkout() {
   };
   const close = () => Alert.alert('Leave payment?', 'If you already paid, we will confirm it for you. Otherwise nothing is charged.', [{ text: 'Stay', style: 'cancel' }, { text: 'Leave', onPress: () => (reference ? finish(reference) : router.back()) }]);
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#fff' }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, height: 48, borderBottomWidth: 1, borderColor: '#EEF2F0' }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.card }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, height: 48, borderBottomWidth: 1, borderColor: colors.hair }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Icon name="lock-closed" size={15} color={colors.brand700} /><T v="label">Secure checkout · Paystack</T></View>
         <Pressable onPress={close} hitSlop={12} accessibilityLabel="Close checkout"><Icon name="close" size={24} /></Pressable>
       </View>

@@ -33,9 +33,9 @@ export default function ShippingInvoice() {
               {field('Deliver to', addr.recipientName || inv.customer?.fullName, [addr.line1, addr.city, addr.state].filter(Boolean).join(', ') || 'No delivery address saved')}
               {field('Order', inv.order?.orderReference)}{field('Room', inv.room?.name)}
             </View>
-            <View><T v="tiny" style={{ letterSpacing: 1, marginBottom: 6 }}>ITEMS SHIPPED</T>{inv.order?.products?.filter((p: any) => p.status === 'ACTIVE').map((p: any) => <Spread key={p._id} style={{ paddingVertical: 6, borderTopWidth: 1, borderColor: '#F1F5F9' }}><T style={{ flex: 1 }}>{p.name} <T v="small">× {p.quantity}</T></T></Spread>)}</View>
+            <View><T v="tiny" style={{ letterSpacing: 1, marginBottom: 6 }}>ITEMS SHIPPED</T>{inv.order?.products?.filter((p: any) => p.status === 'ACTIVE').map((p: any) => <Spread key={p._id} style={{ paddingVertical: 6, borderTopWidth: 1, borderColor: colors.hair }}><T style={{ flex: 1 }}>{p.name} <T v="small">× {p.quantity}</T></T></Spread>)}</View>
             {inv.note ? <Notice tone="ok" text={inv.note} /> : null}
-            <Card style={{ backgroundColor: colors.brand50 }}><Spread><Row2 /><T v="h1" style={{ color: colors.dark }}>{naira(inv.amount)}</T></Spread></Card>
+            <Card style={{ backgroundColor: colors.brand50 }}><Spread><Row2 /><T v="h1" style={{ color: colors.title }}>{naira(inv.amount)}</T></Spread></Card>
             {inv.revision > 0 && !paid ? <T v="small">This fee was revised by your moderator (revision {inv.revision}).</T> : null}
             {paid ? <Notice tone="ok" text={`Paid on ${dateTimeOf(inv.paidAt)} · ref ${inv.paymentReference}`} /> : <View>
               <Check on={agree} onPress={() => setAgree(!agree)} label={<T v="small" style={{ color: colors.ink }}>I accept the <T v="label" style={{ color: colors.brand700 }} onPress={() => router.push('/legal/shipping')}>shipping</T> and <T v="label" style={{ color: colors.brand700 }} onPress={() => router.push('/legal/refunds')}>refund</T> policies.</T>} />

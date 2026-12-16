@@ -22,12 +22,17 @@ A native Android/iOS app for the existing Order2Geda platform. It talks to the *
 | Push | Expo push token → `POST /me/push-token`; token refresh listener; permission re-check on app foreground; tap → deep link (cold start, background, foreground); removed on logout |
 | Native touches | Haptics, pull-to-refresh, skeletons, offline banner (NetInfo), React Query tied to app focus + connectivity, offline cache of public lists, native share, clipboard, camera/library permissions requested only when used |
 
-## Backend changes (required for push only)
+## Backend changes (`../backend-changes/`, also as `backend-changes.patch`)
 
-Everything else uses existing endpoints unchanged. See `../backend-changes/` (also `backend-push.patch`):
+Copy these files over the same paths in your backend repo. The web app is unaffected.
 
-1. `src/services/notify.js`: tokens beginning `ExponentPushToken[` are sent through Expo's push API; all other tokens still go through FCM exactly as before (web is unaffected). The notification `data` payload now includes `{ kind, id, path }` so the app can open the right screen. Dead tokens (`DeviceNotRegistered`) are pruned.
-2. `src/routes/me.js`: `POST /me/push-token` now validates input and removes the same token from any *other* account (a phone belongs to one user at a time). New additive `POST /me/push-token/remove` is called on logout.
+1. `src/services/notify.js`: tokens beginning `ExponentPushToken[` go through Expo's push API; all other tokens still go through FCM as before. The notification `data` now includes `{ kind, id, path }` so the app opens the right screen. Dead tokens are pruned.
+2. `src/routes/me.js`: `POST /me/push-token` validates input and moves a token off any *other* account; new additive `POST /me/push-token/remove` (called on logout).
+3. `src/services/orderService.js` (`markPaid`): fixes the false **"payment arrived after the room closed"** on rooms that are still open.
+   - *Cause:* an order whose 15-minute payment hold expired (or that the member backed out of) is marked cancelled; if the payment then arrived, every such case was reported as "after the room closed", even with the room open.
+   - *Now:* if the room is open and the order's items are untouched, the payment **revives and completes** the order. A second payment for an order that is already paid no longer cancels the paid order; only the extra payment is flagged `DUPLICATE_PAYMENT` for an admin refund. "Room closed" is only stated when the room really is closed; other cases say the order had already been cancelled.
+4. `src/app.js`: the generic "Duplicate" error now logs and returns which field clashed (`detail`).
+5. `src/server.js`: on startup, drops stray **unique** indexes on `orders`/`products`/`payments` that older versions may have left in your database (only `orderReference` and `providerReference` stay unique). A leftover unique index on (room, customer) is the usual reason a member's *second* order in a room fails with "Duplicate" after they have already paid once. Dropped indexes are logged.
 
 Optional env var on the server: `EXPO_ACCESS_TOKEN` (only if you enable "enhanced push security" in your Expo account). No secret ever ships in the app.
 
@@ -85,4 +90,4 @@ docs/hosting    deep-link association file templates
 - Admin catalogue: the app can toggle active/verified flags and update the FX rate; creating new stores/services/plans (with logos) is left to the web console.
 - Chat attachments are images only, because the backend only accepts Cloudinary image URLs.
 - Payments are verified via the same verify endpoint as the website; the Paystack webhook remains the safety net if the app is closed mid-payment.
-- Dark mode: the website has none, so the app is light-only (chat uses its dark theme, as on the web).
+- Dark mode: **Profile → Appearance** has a *Dark mode* switch and a *Match my phone's setting* switch (choice is saved on the device; default is light). The whole app re-themes; the chat screen keeps its dark-green look in both themes. Changing `userInterfaceStyle` in `app.config.ts` needs a **new native build** (not just a JS reload) to take effect.

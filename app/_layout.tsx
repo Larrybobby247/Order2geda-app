@@ -19,6 +19,7 @@ import { CONFIG_ERROR } from '@/config/env';
 import { Empty, T } from '@/components/ui';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { colors } from '@/theme';
+import { ThemeKeyed, ThemeProvider, useTheme } from '@/lib/theme';
 import * as Device from 'expo-device';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -28,7 +29,7 @@ const PUBLIC = new Set(['(onboarding)', '(auth)', 'invite', 'reset-password', 'v
 function SignedInEffects() { usePushRouting(); return null; }
 
 function Gate() {
-  const { status, onboarded, me } = useAuth();
+  const { status, onboarded, me } = useAuth(); const { resolved } = useTheme();
   const segments = useSegments(); const pathname = usePathname();
   const decided = useRef<string | null>(null);
   const seg0 = segments[0] as string | undefined;
@@ -60,7 +61,7 @@ function Gate() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <StatusBar style="dark" />
+      <StatusBar style={resolved === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg }, animation: 'slide_from_right' }}>
         <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
         <Stack.Screen name="room/create" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
@@ -83,12 +84,14 @@ export default function RootLayout() {
   if (!loaded) return null;
   if (CONFIG_ERROR) return <View style={{ flex: 1, justifyContent: 'center', backgroundColor: colors.bg }}><Empty icon="construct-outline" text={`App configuration problem.\n${CONFIG_ERROR}`} /></View>;
   return (
+    <ThemeProvider>
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
-          <AuthProvider><Providers><Gate /></Providers></AuthProvider>
+          <AuthProvider><Providers><ThemeKeyed><Gate /></ThemeKeyed></Providers></AuthProvider>
         </PersistQueryClientProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
+    </ThemeProvider>
   );
 }

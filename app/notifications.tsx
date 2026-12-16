@@ -32,8 +32,8 @@ export default function Notifications() {
         renderItem={({ item: n, index }) => (
           <Animated.View entering={FadeInDown.delay(Math.min(index, 8) * 40)}>
             <Pressable onPress={() => open(n)} accessibilityRole="button" style={{ flexDirection: 'row', gap: 12, borderRadius: 18, borderWidth: 1, padding: 14, marginBottom: 8, backgroundColor: n.readAt ? '#fff' : colors.brand50, borderColor: n.readAt ? '#E8EFEC' : colors.brand200 }}>
-              <View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: n.readAt ? '#F1F5F9' : colors.brand, alignItems: 'center', justifyContent: 'center' }}><Icon name={ICON[n.type] || 'notifications'} size={18} color={n.readAt ? colors.muted : '#fff'} /></View>
-              <View style={{ flex: 1 }}><Spread style={{ alignItems: 'flex-start' }}><T v="label" style={{ flex: 1, fontSize: 14 }}>{n.title}</T><T v="tiny">{ago(n.createdAt)}</T></Spread><T v="small" style={{ marginTop: 2, color: '#475569' }}>{n.body}</T></View>
+              <View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: n.readAt ? colors.sunk : colors.brand, alignItems: 'center', justifyContent: 'center' }}><Icon name={ICON[n.type] || 'notifications'} size={18} color={n.readAt ? colors.muted : '#fff'} /></View>
+              <View style={{ flex: 1 }}><Spread style={{ alignItems: 'flex-start' }}><T v="label" style={{ flex: 1, fontSize: 14 }}>{n.title}</T><T v="tiny">{ago(n.createdAt)}</T></Spread><T v="small" style={{ marginTop: 2, color: colors.slate }}>{n.body}</T></View>
               {!n.readAt && <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.brand, marginTop: 6 }} />}
             </Pressable>
           </Animated.View>

@@ -17,7 +17,7 @@ export default function TabsLayout() {
     <Tabs screenListeners={{ tabPress: () => H.tap() }} screenOptions={{
       headerShown: false, tabBarActiveTintColor: colors.brand700, tabBarInactiveTintColor: colors.faint,
       tabBarLabelStyle: { fontFamily: fonts.semi, fontSize: 11 },
-      tabBarStyle: { backgroundColor: '#fff', borderTopColor: '#E8EFEC', height: 56 + ins.bottom, paddingBottom: Math.max(ins.bottom, Platform.OS === 'android' ? 8 : 0), paddingTop: 6 },
+      tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.hair, height: 56 + ins.bottom, paddingBottom: Math.max(ins.bottom, Platform.OS === 'android' ? 8 : 0), paddingTop: 6 },
       tabBarBadgeStyle: { backgroundColor: colors.gold, color: colors.deep, fontFamily: fonts.bold, fontSize: 10 },
     }}>
       <Tabs.Screen name="home" options={{ title: 'Home', tabBarIcon: icon('home', 'home-outline') }} />

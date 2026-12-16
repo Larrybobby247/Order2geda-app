@@ -11,9 +11,11 @@ import { chooseImage, uploadImage } from '@/lib/uploads';
 import { dateOf } from '@/lib/format';
 import { colors, fonts } from '@/theme';
 import * as H from '@/lib/haptics';
+import { useTheme } from '@/lib/theme';
+import { Toggle } from '@/components/ui';
 
 export default function Profile() {
-  const { me, refresh, signOut } = useAuth(); const [up, setUp] = useState(false); const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
+  const { me, refresh, signOut } = useAuth(); const { pref, resolved, setPref } = useTheme(); const [up, setUp] = useState(false); const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
   if (!me) return null;
   const photo = async () => {
     const p = await chooseImage(); if (!p) return; setUp(true); setMsg(null);
@@ -46,6 +48,11 @@ export default function Profile() {
           <MenuRow icon="notifications-outline" label="Notifications" sub="Push and email preferences" onPress={() => router.push('/account/notifications')} />
           <MenuRow icon="lock-closed-outline" label="Security" sub="Change your password" onPress={() => router.push('/account/security')} last />
         </MenuGroup>
+        <View style={{ backgroundColor: colors.card, borderRadius: 22, borderWidth: 1, borderColor: colors.hair, marginTop: 14, paddingHorizontal: 16, paddingVertical: 6 }}>
+          <T v="tiny" style={{ letterSpacing: 1, marginTop: 8 }}>APPEARANCE</T>
+          <Toggle label="Dark mode" desc={pref === 'system' ? 'Following your phone setting' : 'Switch the whole app to a dark theme'} value={resolved === 'dark'} onChange={(v) => setPref(v ? 'dark' : 'light')} />
+          <Toggle label="Match my phone's setting" desc="Automatically light or dark with your device" value={pref === 'system'} onChange={(v) => setPref(v ? 'system' : resolved)} />
+        </View>
         <MenuGroup>
           <MenuRow icon="wallet-outline" label="Wallet" onPress={() => router.push('/wallet')} />
           <MenuRow icon="gift-outline" label="Invite friends" sub={`Your code: ${me.referralCode}`} onPress={() => router.push('/referrals')} last />

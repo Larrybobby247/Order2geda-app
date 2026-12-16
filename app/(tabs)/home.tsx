@@ -28,7 +28,7 @@ export default function Home() {
     <Screen refreshing={refreshing} onRefresh={onRefresh} pad={false}>
       <View style={{ padding: 16, paddingBottom: 32 }}>
         <Spread style={{ marginBottom: 14 }}>
-          <T v="small" style={{ fontFamily: fonts.bold, color: colors.dark, fontSize: 18, lineHeight: 23 }}>Order<Text style={{ color: colors.amber }}>2</Text>Geda</T>
+          <T v="small" style={{ fontFamily: fonts.bold, color: colors.title, fontSize: 18, lineHeight: 23 }}>Order<Text style={{ color: colors.amber }}>2</Text>Geda</T>
           <IconBtn name="notifications-outline" label="Notifications" badge={bell.data?.unread} onPress={() => router.push('/notifications')} />
         </Spread>
         <Animated.View entering={FadeInDown.duration(450)}>
@@ -46,7 +46,7 @@ export default function Home() {
         <View style={{ flexDirection: 'row', gap: 10, marginTop: 16 }}>
           {quick.map(([ic, l, fn], i) => (
             <Animated.View key={l} entering={FadeInDown.delay(80 + i * 60)} style={{ flex: 1 }}>
-              <Press onPress={fn} style={{ backgroundColor: '#fff', borderRadius: 18, borderWidth: 1, borderColor: '#E8EFEC', paddingVertical: 12, alignItems: 'center', gap: 8 }}>
+              <Press onPress={fn} style={{ backgroundColor: colors.card, borderRadius: 18, borderWidth: 1, borderColor: colors.hair, paddingVertical: 12, alignItems: 'center', gap: 8 }}>
                 <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: colors.brand100, alignItems: 'center', justifyContent: 'center' }}><Icon name={ic} size={20} color={colors.brand700} /></View>
                 <Text style={{ fontFamily: fonts.bold, fontSize: 11, color: colors.ink, textAlign: 'center' }}>{l}</Text>
               </Press>
@@ -83,8 +83,8 @@ export default function Home() {
         {open.isLoading ? <SkeletonList n={2} h={200} /> : open.data?.length ? open.data.slice(0, 4).map((r: any) => <RoomCard key={r._id} room={r} />) : <Empty text="No public rooms are open right now. Start the first one!" />}
 
         <Press onPress={() => router.push('/referrals')} style={{ marginTop: 6, flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.brand100, borderRadius: 22, borderWidth: 1, borderColor: '#FDE68A', padding: 16 }}>
-          <View style={{ width: 48, height: 48, borderRadius: 16, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}><Icon name="gift" size={24} color={colors.brand700} /></View>
-          <View style={{ flex: 1 }}><T v="h3" style={{ color: colors.deep }}>Invite friends, earn wallet credit</T><T v="small">You earn ₦500 when a friend completes their first paid order.</T></View>
+          <View style={{ width: 48, height: 48, borderRadius: 16, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' }}><Icon name="gift" size={24} color={colors.brand700} /></View>
+          <View style={{ flex: 1 }}><T v="h3" style={{ color: colors.title }}>Invite friends, earn wallet credit</T><T v="small">You earn ₦500 when a friend completes their first paid order.</T></View>
         </Press>
       </View>
     </Screen>

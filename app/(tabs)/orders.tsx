@@ -17,7 +17,7 @@ function OrderCard({ o }: { o: any }) {
   return (
     <Card style={{ marginBottom: 12, opacity: cancelled ? 0.85 : 1 }}>
       <Spread style={{ alignItems: 'flex-start' }}>
-        <View><T v="h3" style={{ color: colors.deep }}>{o.orderReference}</T><T v="tiny">{dateOf(o.createdAt)}</T></View>
+        <View><T v="h3" style={{ color: colors.title }}>{o.orderReference}</T><T v="tiny">{dateOf(o.createdAt)}</T></View>
         <View style={{ alignItems: 'flex-end', gap: 4 }}><StatusChip s={o.paymentStatus} /><StatusChip s={o.orderStatus} /></View>
       </Spread>
       <Row style={{ marginTop: 12 }} gap={8}>{[['Products', o.productSubtotal], ['Commission', o.commissionAmount], ['Total', o.totalAmount]].map(([k, v]: any) => <View key={k} style={{ flex: 1, backgroundColor: colors.brand50, borderRadius: 12, paddingVertical: 8, alignItems: 'center' }}><T v="tiny">{k}</T><T v="label">{naira(v || 0)}</T></View>)}</Row>

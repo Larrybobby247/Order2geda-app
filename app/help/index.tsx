@@ -10,9 +10,9 @@ import * as H from '@/lib/haptics';
 
 function Faq({ q, a }: { q: string; a: string }) {
   const [open, setOpen] = useState(false);
-  return <Pressable onPress={() => { H.tap(); setOpen(!open); }} accessibilityRole="button" accessibilityState={{ expanded: open }} style={{ paddingVertical: 14, borderBottomWidth: 1, borderColor: '#F1F5F9' }}>
+  return <Pressable onPress={() => { H.tap(); setOpen(!open); }} accessibilityRole="button" accessibilityState={{ expanded: open }} style={{ paddingVertical: 14, borderBottomWidth: 1, borderColor: colors.hair }}>
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}><T v="label" style={{ flex: 1, fontSize: 15 }}>{q}</T><Icon name={open ? 'chevron-up' : 'chevron-down'} size={18} color={colors.faint} /></View>
-    {open ? <T v="small" style={{ marginTop: 8, color: '#475569', fontSize: 14 }}>{a}</T> : null}
+    {open ? <T v="small" style={{ marginTop: 8, color: colors.slate, fontSize: 14 }}>{a}</T> : null}
   </Pressable>;
 }
 export default function Help() {

@@ -39,7 +39,7 @@ export default function Register() {
       <Field control={control} name="phone" label="Phone number" icon="call-outline" keyboardType="phone-pad" autoComplete="tel" />
       <Field control={control} name="email" label="Email address" icon="mail-outline" keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
       <Field control={control} name="password" label="Password" icon="lock-closed-outline" secure autoComplete="new-password" textContentType="newPassword" />
-      {!!pw && <View style={{ flexDirection: 'row', gap: 6, marginTop: 8 }}>{[0, 1, 2, 3].map((i) => <View key={i} style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: i < sc ? ['#F87171', '#FBBF24', '#84CC16', colors.brand][sc - 1] : '#E2E8F0' }} />)}</View>}
+      {!!pw && <View style={{ flexDirection: 'row', gap: 6, marginTop: 8 }}>{[0, 1, 2, 3].map((i) => <View key={i} style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: i < sc ? ['#F87171', '#FBBF24', '#84CC16', colors.brand][sc - 1] : colors.line }} />)}</View>}
       <Field control={control} name="confirm" label="Confirm password" icon="lock-closed-outline" secure autoComplete="new-password" />
       <Field control={control} name="referralCode" label="Referral code (optional)" icon="gift-outline" autoCapitalize="characters" />
       <Check on={terms} onPress={() => { setTerms(!terms); setTermsErr(false); }} label={<T v="small" style={{ color: colors.ink }}>I agree to the <T v="label" style={{ color: colors.brand700 }} onPress={() => router.push('/legal/terms')}>Terms</T> and <T v="label" style={{ color: colors.brand700 }} onPress={() => router.push('/legal/privacy')}>Privacy Policy</T>.</T>} />

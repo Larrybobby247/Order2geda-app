@@ -17,7 +17,7 @@ export function RoomCard({ room, unread }: { room: any; unread?: number }) {
   const left = Math.max(0, room.closingThreshold - room.acceptedProductTotal);
   const sub = room.roomType === 'SUBSCRIPTION';
   return (
-    <Press onPress={() => router.push(`/room/${room._id}`)} style={{ backgroundColor: '#fff', borderRadius: radius.xl, borderWidth: 1, borderColor: '#E8EFEC', overflow: 'hidden', marginBottom: 14, ...shadow, shadowOpacity: 0.08, elevation: 1 }} accessibilityLabel={`Open room ${room.name}`}>
+    <Press onPress={() => router.push(`/room/${room._id}`)} style={{ backgroundColor: colors.card, borderRadius: radius.xl, borderWidth: 1, borderColor: colors.hair, overflow: 'hidden', marginBottom: 14, ...shadow, shadowOpacity: 0.08, elevation: 1 }} accessibilityLabel={`Open room ${room.name}`}>
       <LinearGradient colors={cover} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ height: 88, padding: 12 }}>
         <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap', paddingRight: 70 }}>
           <View style={{ backgroundColor: 'rgba(255,255,255,.92)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 99 }}><Text style={{ fontFamily: fonts.bold, fontSize: 11, color: colors.dark }}>{room.shoppingPlatform || 'Subscription'}</Text></View>

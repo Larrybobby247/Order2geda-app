@@ -32,7 +32,7 @@ export function PayPanel({ order }: { order: any }) {
     <View>
       <Hero style={{ alignItems: 'center' }}><T v="tiny" style={{ color: colors.brand200, letterSpacing: 1.5 }}>TOTAL DUE NOW</T><T style={{ color: '#fff', fontFamily: fonts.black, fontSize: 36, marginTop: 4 }}>{naira(order.totalAmount || 0)}</T><T v="tiny" style={{ color: 'rgba(209,250,229,.85)' }}>Order {order.orderReference}</T></Hero>
       <Items items={items} />
-      <Card style={{ marginTop: 14, backgroundColor: colors.brand50 }}>{rows.map(([k, v]) => <Spread key={k} style={{ paddingVertical: 4 }}><T v="small">{k}</T><T v="label">{naira(v || 0)}</T></Spread>)}<Spread style={{ paddingTop: 8, marginTop: 4, borderTopWidth: 1, borderColor: colors.brand200 }}><T v="h3">Total</T><T v="h3" style={{ color: colors.dark }}>{naira(order.totalAmount || 0)}</T></Spread></Card>
+      <Card style={{ marginTop: 14, backgroundColor: colors.brand50 }}>{rows.map(([k, v]) => <Spread key={k} style={{ paddingVertical: 4 }}><T v="small">{k}</T><T v="label">{naira(v || 0)}</T></Spread>)}<Spread style={{ paddingTop: 8, marginTop: 4, borderTopWidth: 1, borderColor: colors.brand200 }}><T v="h3">Total</T><T v="h3" style={{ color: colors.title }}>{naira(order.totalAmount || 0)}</T></Spread></Card>
       <T v="small" style={{ marginTop: 12 }}>Shipping is billed separately: after the room closes your moderator reviews the orders and sets your shipping fee, and you pay it in a second step.</T>
       <Policies agree={agree} setAgree={setAgree} />
       {err ? <View style={{ marginTop: 12 }}><Notice tone="err" text={err} /></View> : null}
@@ -58,7 +58,7 @@ export function CheckoutPanel({ roomId, cart, onBack }: { roomId: string; cart: 
       <Card style={{ marginTop: 14, backgroundColor: colors.brand50 }}>
         <Spread style={{ paddingVertical: 4 }}><T v="small">Products</T><T v="label">{naira(s.productSubtotal)}</T></Spread>
         <Spread style={{ paddingVertical: 4 }}><T v="small">Service commission ({s.commissionRate}%)</T><T v="label">{naira(s.commissionAmount)}</T></Spread>
-        <Spread style={{ paddingTop: 8, marginTop: 4, borderTopWidth: 1, borderColor: colors.brand200 }}><T v="h3">Total</T><T v="h3" style={{ color: colors.dark }}>{naira(s.total)}</T></Spread>
+        <Spread style={{ paddingTop: 8, marginTop: 4, borderTopWidth: 1, borderColor: colors.brand200 }}><T v="h3">Total</T><T v="h3" style={{ color: colors.title }}>{naira(s.total)}</T></Spread>
       </Card>
       <View style={{ gap: 8, marginTop: 12 }}>
         {['Once paid, these items are locked and can\'t be edited. You can still add and pay for more items later.', 'Shipping is billed separately after the room closes, when your moderator sets your fee.', c.available <= 0 ? 'Only paid items fill the room. The room is nearly full right now.' : `Only paid items fill the room. The room needs ${naira(c.remaining)} more${fills ? '. Your payment will fill it 🎉' : '.'}`].map((t) => <Row key={t} gap={8} style={{ alignItems: 'flex-start' }}><Icon name="information-circle" size={15} color={colors.brand} /><T v="small" style={{ flex: 1 }}>{t}</T></Row>)}

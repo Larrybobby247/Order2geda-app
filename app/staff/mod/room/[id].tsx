@@ -55,7 +55,7 @@ export default function ModeratorRoom() {
         ))}
         <SectionTitle title="Consolidated bulk order" />
         {bulk.data && <><Row gap={8}>{[['Paid orders', bulk.data.orders.length], ['Value', naira(bulk.data.totalValue)], ['Cancelled', bulk.data.cancelledCount]].map(([k, v]) => <Card key={k as string} style={{ flex: 1, padding: 10, alignItems: 'center' }}><T v="label">{v}</T><T v="tiny">{k}</T></Card>)}</Row>
-          {bulk.data.orders.map((o: any) => <View key={o._id} style={{ paddingVertical: 10, borderBottomWidth: 1, borderColor: '#F1F5F9' }}><T v="label">{o.customer?.fullName} · {o.orderReference}</T><T v="small">{naira(o.productSubtotal)} · {words(o.orderStatus)}</T><T v="tiny">{o.products.map((p: any) => `${p.name}×${p.quantity}`).join(', ')}</T></View>)}</>}
+          {bulk.data.orders.map((o: any) => <View key={o._id} style={{ paddingVertical: 10, borderBottomWidth: 1, borderColor: colors.hair }}><T v="label">{o.customer?.fullName} · {o.orderReference}</T><T v="small">{naira(o.productSubtotal)} · {words(o.orderStatus)}</T><T v="tiny">{o.products.map((p: any) => `${p.name}×${p.quantity}`).join(', ')}</T></View>)}</>}
         <Card style={{ marginTop: 14 }}>
           <T v="h3">Place bulk order</T>
           <Input label="Platform" value={ext.externalPlatform} onChangeText={(v) => setExt({ ...ext, externalPlatform: v })} /><Input label="External order reference" value={ext.externalOrderReference} onChangeText={(v) => setExt({ ...ext, externalOrderReference: v })} /><Input label="Shipping (₦)" value={ext.externalShipping} onChangeText={(v) => setExt({ ...ext, externalShipping: v.replace(/[^0-9.]/g, '') })} keyboardType="decimal-pad" />
